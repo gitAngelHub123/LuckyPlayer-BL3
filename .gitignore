@@ -1,0 +1,7 @@
+sdk_descarga/
+release/
+registro.txt
+__pycache__/
+personal/
+sonda/
+revision_jefes_*.json
