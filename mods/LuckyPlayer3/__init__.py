@@ -18,19 +18,28 @@ from unrealsdk.hooks import Type
 AQUI = Path(__file__).parent
 REGISTRO = AQUI / "registro.txt"
 PERSONAL = (AQUI / "personal.txt").exists()   # la versión personal trae límites más altos
+try:
+    from .idioma import IDIOMA   # el paquete en inglés trae idioma.py con IDIOMA = "en"
+except ImportError:
+    IDIOMA = "es"
+
+
+def T(es: str, en: str) -> str:
+    return en if IDIOMA == "en" else es
 
 if PERSONAL:
     L = dict(vel=(6.0, 1.0, 6.0), salto=(6.0, 1.0, 6.0), xpm=(10.0, 0.1, 10.0), xpg=(100, 1, 100))
 else:
     L = dict(vel=(2.0, 1.0, 3.0), salto=(3.0, 1.0, 3.0), xpm=(5.0, 0.1, 5.0), xpg=(1, 1, 10))
 
-op_vel = SliderOption("Multiplicador de velocidad", L["vel"][0], L["vel"][1], L["vel"][2], 0.5, is_integer=False)
-op_salto = SliderOption("Multiplicador de salto", L["salto"][0], L["salto"][1], L["salto"][2], 0.5, is_integer=False)
-op_xpm = SliderOption("Experiencia recibida por misión", L["xpm"][0], L["xpm"][1], L["xpm"][2], 0.1, is_integer=False,
-                      description="Multiplica la experiencia que da cada misión completada.")
-op_xpg = SliderOption("Multiplicador de experiencia en general", L["xpg"][0], L["xpg"][1], L["xpg"][2], 1,
-                      description="Experiencia de todo lo que no sea misiones (sobre todo matar enemigos).")
-op_llaves = SliderOption("Llaves doradas a añadir", 10, 1, 100, 1, description="Cuántas llaves doradas da el botón de abajo.")
+op_vel = SliderOption(T("Multiplicador de velocidad", "Speed multiplier"), L["vel"][0], L["vel"][1], L["vel"][2], 0.5, is_integer=False)
+op_salto = SliderOption(T("Multiplicador de salto", "Jump multiplier"), L["salto"][0], L["salto"][1], L["salto"][2], 0.5, is_integer=False)
+op_xpm = SliderOption(T("Experiencia recibida por misión", "Mission XP multiplier"), L["xpm"][0], L["xpm"][1], L["xpm"][2], 0.1, is_integer=False,
+                      description=T("Multiplica la experiencia que da cada misión completada.", "Multiplies the XP from every completed mission."))
+op_xpg = SliderOption(T("Multiplicador de experiencia en general", "General XP multiplier"), L["xpg"][0], L["xpg"][1], L["xpg"][2], 1,
+                      description=T("Experiencia de todo lo que no sea misiones (sobre todo matar enemigos).", "XP from everything except missions (mostly killing enemies)."))
+op_llaves = SliderOption(T("Llaves doradas a añadir", "Golden keys to add"), 10, 1, 100, 1,
+                        description=T("Cuántas llaves doradas da el botón de abajo.", "How many golden keys the button below gives."))
 
 BOLSA_ARMAS = "/Game/GameData/Loot/ItemPools/Guns/ItemPool_Guns_Legendary.ItemPool_Guns_Legendary"
 CATEGORIAS = "/Game/Gear/_Shared/_Design/InventoryCategories/InventoryCategory_{0}.InventoryCategory_{0}"
@@ -252,8 +261,9 @@ def _componentes(actor: Any, clase: str) -> list:
 # ------------------------------------------------------------------ Mochila y recogida automática
 MOCHILA_EXTRA = 200
 RADIO_RECOGIDA = 300.0   # 3 m (1 unidad = 1 cm)
-op_recoger = BoolOption("Recoger automáticamente", False, "Sí", "No",
-                        description="Recoge solo las armas, granadas, escudos, artefactos y mods de clase a menos de 3 m (viene apagada).")
+op_recoger = BoolOption(T("Recoger automáticamente", "Auto-pickup"), False, T("Sí", "On"), T("No", "Off"),
+                        description=T("Recoge solo las armas, granadas, escudos, artefactos y mods de clase a menos de 3 m (viene apagada).",
+                                      "Picks up only weapons, grenades, shields, artifacts and class mods within 3 m (off by default)."))
 
 
 def _mochila(pawn: Any, extra: int) -> None:
@@ -464,17 +474,20 @@ def _dar_moneda(nombre: str, categoria: str, cantidad: int, premium: bool) -> No
         log(f"ERROR {nombre}: {e!r}")
 
 
-op_eridio = SliderOption("Eridio a añadir", 500, 10, 5000, 10, description="Cuánto eridio da el botón de abajo.")
-op_boton_eridio = ButtonOption("Añadir eridio", on_press=lambda _b=None: _dar_moneda("Eridio", "Eridium", int(op_eridio.value), False),
-                               description="Suma el eridio elegido arriba.")
-op_diamante = SliderOption("Llaves de diamante a añadir", 1, 1, 50, 1,
-                           description="Cuántas llaves de diamante (la Armería de Diamante) da el botón de abajo.")
-op_boton_diamante = ButtonOption("Añadir llaves de diamante",
+op_eridio = SliderOption(T("Eridio a añadir", "Eridium to add"), 500, 10, 5000, 10,
+                         description=T("Cuánto eridio da el botón de abajo.", "How much eridium the button below gives."))
+op_boton_eridio = ButtonOption(T("Añadir eridio", "Add eridium"), on_press=lambda _b=None: _dar_moneda("Eridio", "Eridium", int(op_eridio.value), False),
+                               description=T("Suma el eridio elegido arriba.", "Adds the eridium chosen above."))
+op_diamante = SliderOption(T("Llaves de diamante a añadir", "Diamond keys to add"), 1, 1, 50, 1,
+                           description=T("Cuántas llaves de diamante (la Armería de Diamante) da el botón de abajo.",
+                                         "How many diamond keys (for the Diamond Armory) the button below gives."))
+op_boton_diamante = ButtonOption(T("Añadir llaves de diamante", "Add diamond keys"),
                                  on_press=lambda _b=None: _dar_moneda("Llaves de diamante", "DiamondKey", int(op_diamante.value), True),
-                                 description="Suma las llaves de diamante elegidas arriba.")
+                                 description=T("Suma las llaves de diamante elegidas arriba.", "Adds the diamond keys chosen above."))
 
-op_boton_llaves = ButtonOption("Añadir llaves doradas", on_press=_dar_llaves,
-                               description="Suma las llaves elegidas arriba (se usan en el cofre dorado de Sanctuary).")
+op_boton_llaves = ButtonOption(T("Añadir llaves doradas", "Add golden keys"), on_press=_dar_llaves,
+                               description=T("Suma las llaves elegidas arriba (se usan en el cofre dorado de Sanctuary).",
+                                             "Adds the keys chosen above (used on the golden chest in Sanctuary)."))
 
 
 def _destrabar(_b: Any = None, probar: bool = False) -> str:
@@ -519,10 +532,13 @@ def _destrabar(_b: Any = None, probar: bool = False) -> str:
         return repr(e)
 
 
-op_boton_destrabar = ButtonOption("Destrabar misión", on_press=_destrabar,
-                                  description="Si la misión que sigues se queda pegada (por ejemplo, tras una transmisión), "
-                                              "apriétalo una vez: marca como hecho el objetivo pendiente. Si sigue pegada, "
-                                              "apriétalo otra vez y pasa a la fase siguiente.")
+op_boton_destrabar = ButtonOption(T("Destrabar misión", "Unstick mission"), on_press=_destrabar,
+                                  description=T("Si la misión que sigues se queda pegada (por ejemplo, tras una transmisión), "
+                                                "apriétalo una vez: marca como hecho el objetivo pendiente. Si sigue pegada, "
+                                                "apriétalo otra vez y pasa a la fase siguiente.",
+                                                "If the mission you are tracking gets stuck (for example, after a transmission), "
+                                                "press it once: it marks the pending objective as done. If it is still stuck, "
+                                                "press it again to move to the next step."))
 
 mod = build_mod(
     options=[op_vel, op_salto, op_recoger, op_boton_destrabar, op_xpm, op_xpg, op_llaves, op_boton_llaves, op_eridio, op_boton_eridio, op_diamante, op_boton_diamante],

@@ -1,6 +1,6 @@
 [project]
 name = "Lucky Player 3"
-version = "1.0.0"
+version = "1.0.1"
 authors = [{ name = "Angel" }]
 description = "Legendaria asegurada de cada jefe, Fabricante con 5 legendarias por 50 de eridio, mochila +200, recogida automática, velocidad, salto, experiencia, llaves y eridio."
 

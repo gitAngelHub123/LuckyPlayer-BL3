@@ -20,11 +20,11 @@ A mod for **Borderlands 3** made with the [oak Python SDK](https://github.com/bl
 - **Buttons:** add golden keys (1-100), diamond keys (1-50) and eridium (10-5000).
 - **"Destrabar misión" (unstick mission) button:** for the mission you are tracking. Press it once to mark the pending objective as done; if the mission is still stuck, press it again to move to the next step.
 
-All options are in the **Mods** menu on the main menu (option names are in Spanish).
+All options are in the **Mods** menu on the main menu. Since v1.0.1 there is an **English menu**: use `LuckyPlayer3-EN.sdkmod` (or `LuckyPlayer3.sdkmod` for the Spanish menu). Install only one of them.
 
 ### Installation
 1. Install the [oak SDK for Borderlands 3](https://bl-sdk.github.io/oak-mod-db/) (v1.11 or newer).
-2. Copy `LuckyPlayer3.sdkmod` into the game's `sdk_mods` folder.
+2. Copy `LuckyPlayer3-EN.sdkmod` (English menu) **or** `LuckyPlayer3.sdkmod` (Spanish menu) into the game's `sdk_mods` folder.
 3. Start the game, open **Mods** on the main menu and enable **Lucky Player 3**.
 
 **Linux / Steam Deck:** add this launch option in Steam:
